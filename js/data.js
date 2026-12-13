@@ -4,8 +4,8 @@ const KEY='teks_tsa_tsub_save_v1';
 const CHARS=[
  {id:'Eren',name:'Eren',street:'Ka Medo St.',start:1},{id:'Sheng',name:'Sheng',street:'Ka Toyang St.',start:1},
  {id:'Jak',name:'Jak',street:'Felo 2 St.',start:1},{id:'Tin',name:'Tin',street:'Angeles St.',start:1},
- {id:'Toy',name:'Toy',street:'Angeles St.'},{id:'Met',name:'Met',street:'Ka Toyang St.'},
- {id:'JeyEm',name:'Jey Em',street:'Ka Medo St.'},{id:'Abby',name:'Abby',street:'Felo 2 St.'},
+ {id:'Toy',name:'Toy',street:'Angeles St.'},{id:'JeyEm',name:'Jey Em',street:'Ka Medo St.'},
+ {id:'Met',name:'Met',street:'Ka Toyang St.'},{id:'Abby',name:'Abby',street:'Felo 2 St.'},
  {id:'Yanyan',name:'Yanyan',street:'San Simon St.'},{id:'Ivy',name:'Ivy',street:'Domingo St.'}];
 const CH=Object.fromEntries(CHARS.map(c=>[c.id,c]));
 const QSTREETS=[{n:'Angeles St.',boss:'Toy'},{n:'Ka Medo St.',boss:'JeyEm'},{n:'Ka Toyang St.',boss:'Met'},{n:'Felo 2 St.',boss:'Abby'},{n:'San Simon St.',boss:'Yanyan'},{n:'Domingo St.',boss:'Ivy'}];

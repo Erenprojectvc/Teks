@@ -54,7 +54,7 @@ A.pdelgo=()=>{if($('#pdel').value.trim()!==S.profile.name){toast('Username doesn
 
 /* ---------- character tab ---------- */
 let CV=null;
-R.character=()=>{const cur=S.profile.charId,id=CV&&S.unlocked.includes(CV)?CV:cur,isCur=id===cur,d=charData(id),boss=QSTREETS[Math.min(S.qs,5)].boss;
+R.character=()=>{const cur=S.profile.charId,id=CV&&S.unlocked.includes(CV)?CV:cur,isCur=id===cur,d=charData(id),boss=QSTREETS.map(x=>x.boss).find(b=>!S.unlocked.includes(b));
  const tiles=CHARS.map(c=>{const own=S.unlocked.includes(c.id);return `<div class="tile ${own?'':'lk'} ${id===c.id?'sel':''}" ${own?`data-a="viewchar" data-id="${c.id}"`:''}><img src="${himg(c.id)}">${cur===c.id?'<div class="cur">★</div>':''}${own?'':`<div class="q ${boss===c.id?'':'big'}">${boss===c.id?esc(c.name)+'<br>🔒':'?'}</div>`}</div>`}).join('');
  const st=d.stats;
  return `<div class="hd" style="padding-top:12px;font-size:28px">${esc(charName(id).toUpperCase())}</div><div style="text-align:center;margin-top:0"><img class="cimg" src="${cimg(id)}" style="height:${clamp(STAGEH-440,130,240)}px"></div>
