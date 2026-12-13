@@ -46,8 +46,13 @@ function migrate(o){const f=freshSave();o=Object.assign(f,o);
  const d=freshDaily(o.daily&&o.daily.date);o.daily=Object.assign(d,o.daily||{});
  if(!o.daily.fr||!o.daily.fr.coins||typeof o.daily.fr.coins.n!=='number')o.daily.fr=d.fr;
  if(o.profile&&o.profile.street){const m={'Angeles':'Angeles St.','Ka Medo':'Ka Medo St.','Ka Toyang':'Ka Toyang St.','Felo 2':'Felo 2 St.','Domingo':'San Simon St.','Felo 1':'Domingo St.'};if(m[o.profile.street])o.profile.street=m[o.profile.street]}
- if(!Array.isArray(o.pown))o.pown=[];o.pown=o.pown.filter(n=>PNEW.includes(n));fixPl(o);Object.values(o.chars).forEach(fixPl);
- o.bp=(o.bp||[]).map(n=>ALLP.includes(n)&&(PAMATOS.includes(n)||o.pown.includes(n))?n:'Aswang');o.v=2;return o}
+ if(!Array.isArray(o.pown))o.pown=[];o.pown=o.pown.filter(n=>PNEW.includes(n));
+ /* Pamatos for Normal clears won before this reward existed: one per cleared street (any character), in order */
+ {const done=new Set();[o,...Object.values(o.chars)].forEach(c=>{const q=c&&c.qdone||{};Object.keys(q).forEach(i=>{if(q[i]&&q[i][1])done.add(i)})});for(let i=o.pown.length;i<done.size&&i<PNEW.length;i++){const n=PNEW.find(x=>!o.pown.includes(x));if(n)o.pown.push(n)}}fixPl(o);Object.values(o.chars).forEach(fixPl);
+ o.bp=(o.bp||[]).map(n=>ALLP.includes(n)&&(PAMATOS.includes(n)||o.pown.includes(n))?n:'Aswang');if(!o.pgrant){ // one-time: credit Pamatos for Normal clears won before Pamato rewards existed
+  const done=new Set();[o.qdone,...Object.values(o.chars).map(c=>c&&c.qdone)].forEach(q=>{if(q)Object.keys(q).forEach(i=>{if(q[i]&&q[i][1])done.add(i)})});
+  for(let n=o.pown.length;n<done.size&&n<PNEW.length;n++)o.pown.push(PNEW[n]);o.pgrant=1}
+ o.v=2;return o}
 function load(){try{const r=localStorage.getItem(KEY);if(r)return migrate(JSON.parse(r))}catch(e){}return freshSave()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dailyCheck(){const t=today();if(S.daily.date!==t){S.daily=freshDaily(t);save()}}
