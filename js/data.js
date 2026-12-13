@@ -2,13 +2,13 @@
 /* ===== constants ===== */
 const KEY='teks_tsa_tsub_save_v1';
 const CHARS=[
- {id:'Eren',name:'Eren',street:'Ka Medo',start:1},{id:'Sheng',name:'Sheng',street:'Ka Toyang',start:1},
- {id:'Jak',name:'Jak',street:'Felo 2',start:1},{id:'Tin',name:'Tin',street:'Angeles',start:1},
- {id:'Toy',name:'Toy',street:'Angeles'},{id:'Met',name:'Met',street:'Ka Toyang'},
- {id:'JeyEm',name:'Jey Em',street:'Ka Medo'},{id:'Abby',name:'Abby',street:'Felo 2'},
- {id:'Yanyan',name:'Yanyan',street:'Domingo'},{id:'Ivy',name:'Ivy',street:'Felo 1'}];
+ {id:'Eren',name:'Eren',street:'Ka Medo St.',start:1},{id:'Sheng',name:'Sheng',street:'Ka Toyang St.',start:1},
+ {id:'Jak',name:'Jak',street:'Felo 2 St.',start:1},{id:'Tin',name:'Tin',street:'Angeles St.',start:1},
+ {id:'Toy',name:'Toy',street:'Angeles St.'},{id:'Met',name:'Met',street:'Ka Toyang St.'},
+ {id:'JeyEm',name:'Jey Em',street:'Ka Medo St.'},{id:'Abby',name:'Abby',street:'Felo 2 St.'},
+ {id:'Yanyan',name:'Yanyan',street:'San Simon St.'},{id:'Ivy',name:'Ivy',street:'Domingo St.'}];
 const CH=Object.fromEntries(CHARS.map(c=>[c.id,c]));
-const QSTREETS=[{n:'Angeles',boss:'Toy'},{n:'Ka Medo',boss:'JeyEm'},{n:'Ka Toyang',boss:'Met'},{n:'Felo 2',boss:'Abby'},{n:'Domingo',boss:'Yanyan'},{n:'Felo 1',boss:'Ivy'}];
+const QSTREETS=[{n:'Angeles St.',boss:'Toy'},{n:'Ka Medo St.',boss:'JeyEm'},{n:'Ka Toyang St.',boss:'Met'},{n:'Felo 2 St.',boss:'Abby'},{n:'San Simon St.',boss:'Yanyan'},{n:'Domingo St.',boss:'Ivy'}];
 const SHOP_CHAR_COINS=[500,650,800,1000,1250,1500], SHOP_CHAR_PESO=[79,109,129,169,209,249];
 const PAMATOS=['Aswang','Mang Kepweng','Manananggal','Nuno','White Lady','Tikbalang','Aling Nena','Mang Jose'];
 const RANDOS=[['Bebang','F'],['Makmak','M'],['Jangjang','M'],['Tong','M'],['Min','M'],['Cess','F'],['Jiji','F'],['Mae','F'],['Badong','M'],['Carl','M']];
@@ -24,23 +24,38 @@ const luckIcon=(z=20)=>`<svg width="${z}" height="${z}" viewBox="0 0 48 48"><use
 const coinI='<span class="coin">$</span>', tekI='<span class="stk"><i></i><i></i><i></i></span>', powI='<span class="pw">🔥</span>';
 
 /* ===== save data ===== */
+const CHARKEYS=['coins','teks','power','luckPool','pl','bp','qs','qdone','lastTopup','stats'];
+function freshChar(){const pl={};PAMATOS.forEach(p=>pl[p]=0);
+ return {coins:100,teks:20,power:10,luckPool:10,pl,bp:['Aswang','Nuno'],qs:0,qdone:{},lastTopup:0,stats:{games:0,wins:0,losses:0,mp:0,mpWins:0,quest:0}}}
+function freshDaily(t){return {date:t||'',fr:{coins:{n:0,t:0},teks:{n:0,t:0},power:{n:0,t:0}},games:0,wins:0,mp:0,claimed:[0,0,0],mpWins:0,luckG:0,ads:0,adT:0,draw:0}}
+const newFriendCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from({length:6},()=>A[Math.floor(Math.random()*A.length)]).join('')};
+/* Active character's data lives on S top level (S.coins, S.teks ...). Other characters are stashed in S.chars. Account data (unlocked, daily limits, login, settings, friends) is shared. */
 function freshSave(){
- const pl={};PAMATOS.forEach(p=>pl[p]=0);
- return {v:1,profile:null,coins:100,teks:20,power:10,luckPool:10,pl,bp:['Aswang','Nuno'],
-  unlocked:['Eren','Sheng','Jak','Tin'],qs:0,qdone:{},lastTopup:0,
-  daily:{date:'',free:{coins:0,teks:0,power:0},games:0,wins:0,mp:0,claimed:[0,0,0],mpWins:0,luckG:0,ads:0},
-  login:{day:0,last:''},stats:{games:0,wins:0,losses:0,mp:0,mpWins:0,quest:0},
-  set:{sound:1,lang:'en'}};
+ return Object.assign({v:2,profile:null,unlocked:['Eren','Sheng','Jak','Tin'],chars:{},daily:freshDaily(),
+  login:{day:0,last:''},set:{sound:1,lang:'en'},friends:{me:newFriendCode(),following:{},followers:{}}},freshChar());
 }
 let S=load();
-function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);return Object.assign(freshSave(),o)}}catch(e){}return freshSave()}
+function migrate(o){const f=freshSave();o=Object.assign(f,o);
+ if(!o.chars)o.chars={};if(!o.friends||!o.friends.me)o.friends=f.friends;o.friends.following=o.friends.following||{};o.friends.followers=o.friends.followers||{};
+ const d=freshDaily(o.daily&&o.daily.date);o.daily=Object.assign(d,o.daily||{});
+ if(!o.daily.fr||!o.daily.fr.coins||typeof o.daily.fr.coins.n!=='number')o.daily.fr=d.fr;
+ if(o.profile&&o.profile.street){const m={'Angeles':'Angeles St.','Ka Medo':'Ka Medo St.','Ka Toyang':'Ka Toyang St.','Felo 2':'Felo 2 St.','Domingo':'San Simon St.','Felo 1':'Domingo St.'};if(m[o.profile.street])o.profile.street=m[o.profile.street]}
+ o.v=2;return o}
+function load(){try{const r=localStorage.getItem(KEY);if(r)return migrate(JSON.parse(r))}catch(e){}return freshSave()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function dailyCheck(){const t=today();if(S.daily.date!==t){S.daily={date:t,free:{coins:0,teks:0,power:0},games:0,wins:0,mp:0,claimed:[0,0,0],mpWins:0,luckG:0,ads:0};save()}}
+function dailyCheck(){const t=today();if(S.daily.date!==t){S.daily=freshDaily(t);save()}}
+function charData(id){ // snapshot of a character's own data (live one for the active character)
+ if(S.profile&&id===S.profile.charId){const o={};CHARKEYS.forEach(k=>o[k]=S[k]);return o}
+ return S.chars[id]||freshChar()}
+function switchChar(id){if(!S.profile||S.profile.charId===id||!S.unlocked.includes(id))return false;
+ const cur={};CHARKEYS.forEach(k=>cur[k]=S[k]);S.chars[S.profile.charId]=JSON.parse(JSON.stringify(cur));
+ const nx=S.chars[id]||freshChar();delete S.chars[id];CHARKEYS.forEach(k=>S[k]=nx[k]);S.profile.charId=id;save();return true}
+const mmss=ms=>{ms=Math.max(0,Math.ceil(ms/1000));return Math.floor(ms/60)+':'+String(ms%60).padStart(2,'0')};
 function topupCheck(){ // free top-up to 5 Teks every 4 hours
  if(S.teks<5&&Date.now()-S.lastTopup>=4*3600e3){S.teks=5;S.lastTopup=Date.now();save();return true}return false}
 function topupLeft(){return Math.max(0,S.lastTopup+4*3600e3-Date.now())}
 function backupCode(){return 'TEKS1.'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
-function restoreCode(c){try{c=c.trim();if(!c.startsWith('TEKS1.'))return false;const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(6)))));if(!o||o.v!==1)return false;S=Object.assign(freshSave(),o);save();return true}catch(e){return false}}
+function restoreCode(c){try{c=c.trim();if(!c.startsWith('TEKS1.'))return false;const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(6)))));if(!o||!(o.v===1||o.v===2))return false;S=migrate(o);save();return true}catch(e){return false}}
 function charName(id){return CH[id]?CH[id].name:id}
 function opponentPool(){ // quick game: unlocked characters (not mine) + random silhouettes
  const pool=S.unlocked.filter(c=>!S.profile||c!==S.profile.charId).map(c=>({name:charName(c),charId:c}));

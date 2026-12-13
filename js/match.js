@@ -13,7 +13,7 @@ class Match{
   this.pan=pick(cand);
   // conflict: both cannot have the same Pamato in play
   const a=this.P[0],b=this.P[1]; a.play=a.bp[0]; b.play=b.bp[0]!==a.play?b.bp[0]:(b.bp[1]!==a.play?b.bp[1]:pick(PAMATOS.filter(x=>x!==a.play)));
-  if(b.play!==b.bp[0])b.notice='Both of you picked '+a.play+'. You start with '+b.play+'. You can switch with Palit Pato.';
+  if(b.play!==b.bp[0])b.notice='Both of you picked '+a.play+'. You start with '+b.play+'. You can switch with Palit Pato when you are the Tagataya.';
   a.used=[a.play];b.used=[b.play];
   this.P.forEach(p=>{if(p.kind==='bot'){p.power=999;p.luck={};p.luck[p.play]=LUCKS[this.level]}});
  }
@@ -44,7 +44,7 @@ class Match{
       this.broadcast(); if(this.lockT&&this.lockY)this.toCount();
     }else if(this.phase==='rearrange'&&role==='T'){this.arr=this.cleanArr(a.arr||this.arr);this.clearT();this.doThrow()}
     break;
-  case 'palit': if(this.phase==='palit'&&!p.palit.done){
+  case 'palit': if(this.phase==='palit'&&p.palit.elig&&!p.palit.done){
       if(a.yes===true&&a.to===undefined){p.palit.yes=true;p.palit.dl=Date.now()+T.PALITYES;this.broadcast();this.at(T.PALITYES+50,()=>this.checkPalit())}
       else{p.palit.done=true;p.palit.to=(a.to&&this.palitOpts(s).includes(a.to))?a.to:null;this.broadcast();this.checkPalit()}}break;
   case 'quit': if(this.phase==='over')return; if(this.mode==='mp'&&this.throws<5)return;
@@ -104,8 +104,9 @@ class Match{
   return list.filter(x=>x!==p.play&&x!==o.play&&x!==this.pan)}
  toPalit(out){
   this.clearT();this.phase='palit';this.setDl(T.PALIT);
-  this.P.forEach((p,s)=>{p.palit={done:false,yes:false,to:null,dl:Date.now()+T.PALIT};
-   if(p.kind==='bot'){const lost=(out==='T'&&s!==this.tgPrev)||false;
+  const nextY=1-this.tg; // only the next Tagataya may use Palit Pato
+  this.P.forEach((p,s)=>{const elig=s===nextY;p.palit={done:!elig,yes:false,to:null,elig,dl:Date.now()+(elig?T.PALIT:0)};
+   if(elig&&p.kind==='bot'){
      this.at(rnd(900,2600),()=>{if(Math.random()<(this.level===0?.1:.3)){const o=this.palitOpts(s);this.act(s,{t:'palit',yes:true,to:o.length?pick(o):undefined})}else this.act(s,{t:'palit',yes:false})})}});
   this.at(T.PALIT+60,()=>this.checkPalit());this.broadcast()}
  checkPalit(){
@@ -134,7 +135,7 @@ class Match{
   if(this.phase==='flip'||this.phase==='flipres'){const both=this.phase==='flipres';v.flip={mineDone:me.flip!==null,oppDone:op.flip!==null,mine:both?me.flip:null,opp:both?op.flip:null}}
   if(this.phase==='throw'||this.phase==='result'){v.th={faces:this.th.faces,order:this.th.order,id:this.th.id};v.bet=this.bet;v.tie=this.th.out==='tie'?1:0}
   if(this.phase==='result'){v.res=Object.assign({},this.res);v.res.winner=this.res.w==='tie'?'tie':(this.res.w===role?'me':'opp')}
-  if(this.phase==='palit'){const p=me.palit;v.palit={opts:this.palitOpts(s),done:p.done,yes:p.yes,left:Math.max(0,p.dl-now),oppPlay:op.play}}
+  if(this.phase==='palit'){const p=me.palit;v.palit={elig:!!p.elig,opts:this.palitOpts(s),done:p.done,yes:p.yes,left:Math.max(0,p.dl-now),oppPlay:op.play}}
   if(this.phase==='over'){const w=this.ov.winner;v.over={reason:this.ov.reason,winner:w<0?'draw':(w===s?'me':'opp'),quitter:this.ov.quitter<0?'none':(this.ov.quitter===s?'me':'opp'),
     myStack:me.stack,oppStack:op.stack,myStart:me.start,spent:me.totalSpent||0,used:me.used,theirTotal:op.stack+(w===1-s?2:0),myTotal:me.stack+(w===s?2:0),reasonQuit:this.ov.reason==='quit'}}
   return v}

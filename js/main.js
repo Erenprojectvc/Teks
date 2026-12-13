@@ -12,7 +12,8 @@ Net.on({
 function boot(){fit();dailyCheck();topupCheck();
  go('splash');
  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden){dailyCheck();if(CUR==='home')go('home')}})}
+ if(S.profile)Pres.start();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){dailyCheck();if(S.profile)Pres.ensure();if(CUR==='home')go('home')}})}
 document.fonts&&document.fonts.load('20px Anton').finally(boot);
 if(!document.fonts)boot();
 setTimeout(()=>{if(!CUR)boot()},2500);

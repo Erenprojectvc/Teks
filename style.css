@@ -116,3 +116,7 @@ input,textarea{user-select:text;-webkit-user-select:text;font-family:inherit}
 .tog.on{background:var(--teal)}.tog.on:after{left:24px}
 .codebox{font-family:Anton;font-size:54px;letter-spacing:10px;color:var(--red);text-align:center;background:var(--cream);border:4px solid var(--navy);border-radius:16px;padding:6px 0 6px 10px;text-shadow:0 3px 0 #fff}
 .spin{display:inline-block;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.side{position:absolute;right:12px;top:112px;display:flex;flex-direction:column;gap:10px;z-index:5}.side .task{margin:0}
+.tile .cur{position:absolute;top:1px;right:3px;color:var(--red);font-size:14px;text-shadow:0 0 3px var(--cream),0 0 3px var(--cream)}
+.dot{position:absolute;right:-1px;bottom:0;width:12px;height:12px;border-radius:50%;background:#9a9a9a;border:2px solid var(--navy)}.dot.on{background:#3fbf6a}
+.ftabs{display:flex;gap:6px;margin:12px 0 6px}.ftab{flex:1;text-align:center;padding:7px 2px;border:3px solid var(--navy);border-radius:11px;background:var(--cream);font-family:Anton;font-size:13px;color:var(--navy);cursor:pointer}.ftab b{color:var(--red)}.ftab.on{background:var(--mustard)}

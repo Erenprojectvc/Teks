@@ -133,6 +133,7 @@ function showResult(v){const g=$('#gov');if(!g||g.dataset.done===String(v.th.id)
 /* ---- Palit Pato ---- */
 function showPalit(v){const p=v.palit;G.palitOpen=true;
  const sel=G.palitSel,cardsH=p.opts.map(n=>`<div data-a="gpsel" data-n="${esc(n)}" style="text-align:center"><img class="card" src="${pimg(n)}" style="width:62px;${sel===n?'outline:3px solid var(--red);outline-offset:2px':''}"><div class="lbl" style="font-size:9px">${esc(n)}</div></div>`).join('');
+ if(!p.elig){modal(`<h3>PALIT PATO</h3><p>Only the next <b>Tagataya</b> can swap Pamato. Wait for your turn as Tagataya.</p>`,1);return}
  if(p.done){modal(`<h3>PALIT PATO</h3><p>Waiting for the other player…</p>`,1);return}
  modal(`<h3>PALIT PATO?</h3><p>Swap your Pamato for the next turn? Now: <b>${esc(v.me.play)}</b>. You can’t pick ${esc(v.opp.play)} (your opponent’s).</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:150px;overflow:auto">${p.opts.length?cardsH:'<p>No other Pamato is available.</p>'}</div>
  <div style="display:flex;gap:10px"><div class="plate sm n" style="flex:1" data-a="gpno">NO</div><div class="plate sm ${sel?'r':'g'}" style="flex:1" data-a="gpyes">SWITCH</div></div>`,1)}
