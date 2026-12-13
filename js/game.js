@@ -4,13 +4,13 @@ const G={m:null,mode:'',level:0,qi:0,active:false,guest:false,view:null,arr:[nul
 const LNAME=['EASY','NORMAL','HARD'];
 G.startSolo=function(c){G.reset();G.mode=c.mode;G.level=c.level;G.qi=c.qi||0;
  const chip=c.mode==='quest'?`QUEST · ${QSTREETS[G.qi].n.toUpperCase()} · ${LNAME[c.level]}`:`QUICK GAME · ${LNAME[c.level]}`;
- const stack=Math.min(S.teks,10),bp=shuffle(PAMATOS).slice(0,2);
- const players=[{name:S.profile.name,charId:S.profile.charId,kind:'human',stack,power:S.power,bp:S.bp.slice(),luck:Object.assign({},S.pl)},{name:c.opp.name,charId:c.opp.charId,sil:c.opp.sil,kind:'bot',stack,power:999,bp,luck:{}}];
+ const stack=Math.min(S.teks,10),own=ownedP(),bp=shuffle(own).slice(0,2);
+ const players=[{name:S.profile.name,charId:S.profile.charId,kind:'human',stack,power:S.power,bp:S.bp.slice(),own,luck:Object.assign({},S.pl)},{name:c.opp.name,charId:c.opp.charId,sil:c.opp.sil,kind:'bot',stack,power:999,bp,own,luck:{}}];
  window.__arg={chip,ms:2400};go('preload',window.__arg);G.active=true;
  setTimeout(()=>{if(!G.active)return;G.m=new Match({mode:c.mode,level:c.level,players,send:(s,v)=>{if(s===0)G.onView(v)}});G.m.start()},2400)};
 G.startHost=function(guest,fair){G.reset();G.mode='mp';G.active=true;Net.send({t:'go'});
- const players=[{name:S.profile.name,charId:S.profile.charId,kind:'human',stack:Math.min(S.teks,10),power:S.power,bp:S.bp.slice(),luck:Object.assign({},S.pl)},
-  {name:guest.name,charId:guest.charId,kind:'human',stack:Math.min(guest.teks,10),power:guest.power,bp:guest.bp,luck:guest.luck||{}}];
+ const players=[{name:S.profile.name,charId:S.profile.charId,kind:'human',stack:Math.min(S.teks,10),power:S.power,bp:S.bp.slice(),own:ownedP(),luck:Object.assign({},S.pl)},
+  {name:guest.name,charId:guest.charId,kind:'human',stack:Math.min(guest.teks,10),power:guest.power,bp:guest.bp,own:guest.own,luck:guest.luck||{}}];
  window.__arg={chip:'MULTIPLAYER · ROOM '+MPS.code,ms:2400};go('preload',window.__arg);
  setTimeout(()=>{if(!G.active)return;G.m=new Match({mode:'mp',fair,players,send:(s,v)=>{if(s===0)G.onView(v);else Net.send({t:'v',v})}});G.m.start()},2400)};
 G.guestGo=function(){G.reset();G.mode='mp';G.guest=true;G.active=true;window.__arg={chip:'MULTIPLAYER · ROOM '+MPS.code,ms:2400};go('preload',window.__arg);
@@ -154,6 +154,7 @@ function settle(v){const o=v.over,m=G.mode;
  if(m==='quest'&&res==='win'){const i=G.qi,k=G.level,mul=1+.2*i,rp=lvlDone(i,k),f=rp?.25:1;
   const base=[[20,5,0],[40,5,1],[80,10,2]][k];c+=Math.round(base[0]*mul*f);t+=Math.round(base[1]*mul*f);l+=rp?0:Math.round(base[2]*(1)),
   S.qdone[i]=S.qdone[i]||{};S.qdone[i][k]=1;if(!rp)st.quest++;
+  if(k===1&&!rp){const np=nextNewP();if(np){grantP(np);lines.push('★ '+np+' Pamato unlocked!');SFX.unlock()}else{c+=50;lines.push('All Pamatos owned · +50 bonus coins')}}
   if(k===2&&!rp){S.qs=Math.max(S.qs,Math.min(5,i+1));const b=QSTREETS[i].boss;if(!S.unlocked.includes(b)){S.unlocked.push(b);lines.push('★ '+charName(b)+' unlocked!');SFX.unlock()}else{c+=100;lines.push('You already own '+charName(b)+' · +100 bonus coins')}}}
  const room=Math.max(0,3-d.luckG);if(l>room)l=room;d.luckG+=l;
  S.coins+=c;S.teks+=t;S.power=Math.min(MAXPOWER,S.power+p);S.luckPool+=l;save();

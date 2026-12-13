@@ -13,6 +13,7 @@ const SHOP_CHAR_COINS=[500,650,800,1000,1250,1500], SHOP_CHAR_PESO=[79,109,129,1
 const PAMATOS=['Aswang','Mang Kepweng','Manananggal','Nuno','White Lady','Tikbalang','Aling Nena','Mang Jose'];
 const RANDOS=[['Bebang','F'],['Makmak','M'],['Jangjang','M'],['Tong','M'],['Min','M'],['Cess','F'],['Jiji','F'],['Mae','F'],['Badong','M'],['Carl','M']];
 const MAXPOWER=10, MAXLUCK=20;
+const PNEW=['Apolaki','Mayari','Babaylan','Bernardo','Magayon','Bathala'],ALLP=PAMATOS.concat(PNEW),PNEW_COST={Apolaki:250,Mayari:400,Babaylan:600,Bernardo:900,Magayon:1500,Bathala:2500};
 const pimg=n=>'assets/pamato_'+n.replace(/ /g,'_')+'.webp';
 const himg=id=>'assets/hd_'+id+'.webp', cimg=id=>'assets/ch_'+id+'.webp';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -24,14 +25,19 @@ const luckIcon=(z=20)=>`<svg width="${z}" height="${z}" viewBox="0 0 48 48"><use
 const coinI='<span class="coin">$</span>', tekI='<span class="stk"><i></i><i></i><i></i></span>', powI='<span class="pw">🔥</span>';
 
 /* ===== save data ===== */
+const ownedP=()=>PAMATOS.concat(PNEW.filter(n=>S.pown.includes(n)));
+const nextNewP=()=>PNEW.find(n=>!S.pown.includes(n));
+const canBuyP=n=>PNEW.slice(0,PNEW.indexOf(n)).every(x=>S.pown.includes(x));
+function grantP(n){if(!S.pown.includes(n))S.pown.push(n)}
+function fixPl(o){if(!o)return;if(!o.pl)o.pl={};ALLP.forEach(p=>{if(typeof o.pl[p]!=='number')o.pl[p]=0})}
 const CHARKEYS=['coins','teks','power','luckPool','pl','bp','qs','qdone','lastTopup','stats'];
-function freshChar(){const pl={};PAMATOS.forEach(p=>pl[p]=0);
+function freshChar(){const pl={};ALLP.forEach(p=>pl[p]=0);
  return {coins:100,teks:20,power:10,luckPool:10,pl,bp:['Aswang','Nuno'],qs:0,qdone:{},lastTopup:0,stats:{games:0,wins:0,losses:0,mp:0,mpWins:0,quest:0}}}
 function freshDaily(t){return {date:t||'',fr:{coins:{n:0,t:0},teks:{n:0,t:0},power:{n:0,t:0}},games:0,wins:0,mp:0,claimed:[0,0,0],mpWins:0,luckG:0,ads:0,adT:0,draw:0}}
 const newFriendCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from({length:6},()=>A[Math.floor(Math.random()*A.length)]).join('')};
 /* Active character's data lives on S top level (S.coins, S.teks ...). Other characters are stashed in S.chars. Account data (unlocked, daily limits, login, settings, friends) is shared. */
 function freshSave(){
- return Object.assign({v:2,profile:null,unlocked:['Eren','Sheng','Jak','Tin'],chars:{},daily:freshDaily(),
+ return Object.assign({v:2,pown:[],profile:null,unlocked:['Eren','Sheng','Jak','Tin'],chars:{},daily:freshDaily(),
   login:{day:0,last:''},set:{sound:1,lang:'en'},friends:{me:newFriendCode(),following:{},followers:{}}},freshChar());
 }
 let S=load();
@@ -40,7 +46,8 @@ function migrate(o){const f=freshSave();o=Object.assign(f,o);
  const d=freshDaily(o.daily&&o.daily.date);o.daily=Object.assign(d,o.daily||{});
  if(!o.daily.fr||!o.daily.fr.coins||typeof o.daily.fr.coins.n!=='number')o.daily.fr=d.fr;
  if(o.profile&&o.profile.street){const m={'Angeles':'Angeles St.','Ka Medo':'Ka Medo St.','Ka Toyang':'Ka Toyang St.','Felo 2':'Felo 2 St.','Domingo':'San Simon St.','Felo 1':'Domingo St.'};if(m[o.profile.street])o.profile.street=m[o.profile.street]}
- o.v=2;return o}
+ if(!Array.isArray(o.pown))o.pown=[];o.pown=o.pown.filter(n=>PNEW.includes(n));fixPl(o);Object.values(o.chars).forEach(fixPl);
+ o.bp=(o.bp||[]).map(n=>ALLP.includes(n)&&(PAMATOS.includes(n)||o.pown.includes(n))?n:'Aswang');o.v=2;return o}
 function load(){try{const r=localStorage.getItem(KEY);if(r)return migrate(JSON.parse(r))}catch(e){}return freshSave()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dailyCheck(){const t=today();if(S.daily.date!==t){S.daily=freshDaily(t);save()}}

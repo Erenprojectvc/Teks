@@ -9,10 +9,10 @@ class Match{
   this.mode=o.mode; this.level=o.level||0; this.fair=!!o.fair; this.sendFn=o.send;
   this.P=o.players.map(p=>Object.assign({sp:0,spent:0,flip:null,extra:0,notice:'',used:[p.play],palit:null,start:p.stack},p));
   this.pt=[];this.tg=0;this.throws=0;this.turn=0;this.phase='init';this.seq=0;this.dead=false;this.dl=0;
-  const used=new Set([...this.P[0].bp,...this.P[1].bp]); let cand=PAMATOS.filter(x=>!used.has(x)); if(!cand.length)cand=PAMATOS.slice();
+  const used=new Set([...this.P[0].bp,...this.P[1].bp]); const pool=[...new Set([...(this.P[0].own||PAMATOS),...(this.P[1].own||PAMATOS)])];this.pool=pool;let cand=pool.filter(x=>!used.has(x)); if(!cand.length)cand=pool.slice();
   this.pan=pick(cand);
   // conflict: both cannot have the same Pamato in play
-  const a=this.P[0],b=this.P[1]; a.play=a.bp[0]; b.play=b.bp[0]!==a.play?b.bp[0]:(b.bp[1]!==a.play?b.bp[1]:pick(PAMATOS.filter(x=>x!==a.play)));
+  const a=this.P[0],b=this.P[1]; a.play=a.bp[0]; b.play=b.bp[0]!==a.play?b.bp[0]:(b.bp[1]!==a.play?b.bp[1]:pick(this.pool.filter(x=>x!==a.play)));
   if(b.play!==b.bp[0])b.notice='Both of you picked '+a.play+'. You start with '+b.play+'. You can switch with Palit Pato when you are the Tagataya.';
   a.used=[a.play];b.used=[b.play];
   this.P.forEach(p=>{if(p.kind==='bot'){p.power=999;p.luck={};p.luck[p.play]=LUCKS[this.level]}});
@@ -100,7 +100,7 @@ class Match{
    this.spentDone=false;this.toPalit(out)})}
  /* ---- Palit Pato ---- */
  palitOpts(s){const p=this.P[s],o=this.P[1-s];
-  let list=p.bp.slice();if(p.bp.every(x=>o.bp.includes(x)))list=PAMATOS.slice(); // identical backpacks expand to all 8
+  let list=p.bp.slice();if(p.bp.every(x=>o.bp.includes(x)))list=(p.own||PAMATOS).slice(); // identical backpacks expand to everything you own
   return list.filter(x=>x!==p.play&&x!==o.play&&x!==this.pan)}
  toPalit(out){
   this.clearT();this.phase='palit';this.setDl(T.PALIT);

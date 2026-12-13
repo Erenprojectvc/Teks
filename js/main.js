@@ -1,7 +1,7 @@
 'use strict';
 Net.on({
  data:d=>{
-  if(d.t==='hello'&&Net.role==='host'){MPS.guest={name:String(d.name||'Player').slice(0,12),charId:CH[d.charId]?d.charId:'Eren',bp:Array.isArray(d.bp)&&d.bp.length===2&&d.bp.every(x=>PAMATOS.includes(x))?d.bp:['Aswang','Nuno'],luck:d.luck||{},teks:+d.teks||0,power:clamp(+d.power||0,0,MAXPOWER)};Net.send({t:'welcome',name:S.profile.name,charId:S.profile.charId});SFX.coin();if(CUR==='mphost')go('mphost')}
+  if(d.t==='hello'&&Net.role==='host'){MPS.guest={name:String(d.name||'Player').slice(0,12),charId:CH[d.charId]?d.charId:'Eren',bp:Array.isArray(d.bp)&&d.bp.length===2&&d.bp.every(x=>ALLP.includes(x))?d.bp:['Aswang','Nuno'],own:Array.isArray(d.own)?PAMATOS.concat(PNEW.filter(n=>d.own.includes(n))):PAMATOS.slice(),luck:d.luck||{},teks:+d.teks||0,power:clamp(+d.power||0,0,MAXPOWER)};Net.send({t:'welcome',name:S.profile.name,charId:S.profile.charId});SFX.coin();if(CUR==='mphost')go('mphost')}
   else if(d.t==='go'&&Net.role==='guest')G.guestGo();
   else if(d.t==='v'&&G.guest)G.onView(d.v);
   else if(d.t==='a'&&G.m&&!G.guest)G.m.act(1,d.a);
