@@ -120,3 +120,10 @@ input,textarea{user-select:text;-webkit-user-select:text;font-family:inherit}
 .tile .cur{position:absolute;top:1px;right:3px;color:var(--red);font-size:14px;text-shadow:0 0 3px var(--cream),0 0 3px var(--cream)}
 .dot{position:absolute;right:-1px;bottom:0;width:12px;height:12px;border-radius:50%;background:#9a9a9a;border:2px solid var(--navy)}.dot.on{background:#3fbf6a}
 .ftabs{display:flex;gap:6px;margin:12px 0 6px}.ftab{flex:1;text-align:center;padding:7px 2px;border:3px solid var(--navy);border-radius:11px;background:var(--cream);font-family:Anton;font-size:13px;color:var(--navy);cursor:pointer}.ftab b{color:var(--red)}.ftab.on{background:var(--mustard)}
+.bar2{justify-content:center}
+.bk{font-size:18px;padding:7px 20px;border-width:3px;box-shadow:0 4px 0 var(--navy)}
+.bkb{position:absolute;right:14px;bottom:14px;z-index:6}
+#zoomov{position:absolute;inset:0;background:rgba(20,32,44,.82);z-index:60;display:grid;place-items:center;animation:zfade .18s}
+#zoomov img{max-height:88%;max-width:92%;object-fit:contain;animation:zpop .22s ease-out;filter:drop-shadow(0 10px 18px #000a)}
+#zoomov img.zc{width:78%;height:auto;border-radius:12px}
+@keyframes zfade{from{opacity:0}}@keyframes zpop{from{transform:scale(.55)}}

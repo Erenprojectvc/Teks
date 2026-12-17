@@ -57,7 +57,7 @@ function renderGame(v){
 function bodyFlip(v){const f=v.flip,both=v.phase==='flipres',card=(n,face)=>face===0?backCard(104):`<img class="card" src="${pimg(n)}" style="width:104px">`;
  const lab=(x)=>x===1?'TSA':'TSUB';
  return `<div class="hd" style="padding-top:12px">WHO GOES FIRST?</div><div class="txt" style="text-align:center;font-weight:700">Tsa (face up) goes first as the Tagatira</div>
-<div style="display:flex;justify-content:space-around;margin-top:22px;align-items:flex-start;padding:0 8px"><div style="text-align:center;width:150px"><div class="pf" style="margin:0 auto 6px">${head(v.me.charId).replace('class="pf','class="').replace(/^<div class="/,'<div class="pf ')}</div><b class="an" style="font-size:15px">${esc(v.me.name)}</b><div style="margin-top:8px">${card(v.me.play,both?f.mine:1)}</div>
+<div style="display:flex;justify-content:space-around;margin-top:22px;align-items:flex-start;padding:0 8px"><div style="text-align:center;width:150px"><div class="pf" style="margin:0 auto 6px">${head(v.me.charId).replace(/^<div class="pf[^"]*">/,'').replace(/<\/div>$/,'')}</div><b class="an" style="font-size:15px">${esc(v.me.name)}</b><div style="margin-top:8px">${card(v.me.play,both?f.mine:1)}</div>
 ${both?`<div class="an" style="margin-top:8px;font-size:20px;color:${f.mine?'var(--teal)':'var(--red)'}">${lab(f.mine)}</div>`:f.mineDone?'<div class="plate g" style="margin:14px auto 0;width:128px;height:44px;font-size:14px;letter-spacing:0">FLIPPED ✓</div>':'<div class="plate r" data-a="gflip" style="margin:14px auto 0;width:128px;height:44px">FLIP</div>'}</div>
 <div class="an" style="font-size:26px;color:var(--red);margin-top:140px">VS</div>
 <div style="text-align:center;width:150px"><div class="pf" style="margin:0 auto 6px">${head(v.opp.charId,v.opp.sil).replace(/^<div class="pf[^"]*">/,'').replace(/<\/div>$/,'')}</div><b class="an" style="font-size:15px">${esc(v.opp.name)}</b><div style="margin-top:8px">${card(v.opp.play,both?f.opp:1)}</div>
@@ -127,7 +127,7 @@ function buildThrow(v,animate){
   setTimeout(()=>{if(G.tsId===v.th.id){SFX.land()}},1450+140);
   setTimeout(()=>{if(G.tsId===v.th.id){reveal();SFX.flip();const h=$('#hand');if(h)h.style.opacity=.0;}},1700)},1000)}
 function showResult(v){const g=$('#gov');if(!g||g.dataset.done===String(v.th.id))return;g.dataset.done=v.th.id;const r=v.res;
- if(r.winner==='tie'){g.innerHTML=`<div class="banner">TABLA!<small>Same result · throw again</small></div>`;SFX.tie()}
+ if(r.winner==='tie'){g.innerHTML=`<div class="banner">TABLA!<small>Tie result · throw again</small></div>`;SFX.tie()}
  else{const lone=(r.w==='T')?'T':'Y',c=$('#tk-'+lone);if(c)c.classList.add('lone');
   if(r.winner==='me'){g.innerHTML=`<div class="banner win">YOU WIN!<small>+${r.amt} Teks</small></div>`;SFX.win()}else{g.innerHTML=`<div class="banner lose">YOU LOSE<small>−${r.amt} Teks</small></div>`;SFX.lose()}}}
 /* ---- Palit Pato ---- */
